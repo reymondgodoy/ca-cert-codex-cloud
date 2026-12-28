@@ -1,6 +1,8 @@
 import unittest
 
-from shop.pricing import bulk_price, line_total, shipping_cents, subtotal, with_tax
+from shop.pricing import (
+    bulk_price, coupon_total, line_total, shipping_cents, subtotal, with_tax,
+)
 
 
 class PricingTests(unittest.TestCase):
@@ -29,6 +31,24 @@ class PricingTests(unittest.TestCase):
         self.assertEqual(shipping_cents(4999), 499)
         self.assertEqual(shipping_cents(5000), 0)
         self.assertEqual(shipping_cents(5001), 0)
+
+    def test_coupon_rounds_payment_half_up_after_bulk_pricing(self):
+        self.assertEqual(coupon_total([(125, 10)], 10), 1013 + 499)
+
+    def test_coupon_percentage_limits(self):
+        self.assertEqual(coupon_total([(1000, 1)], 0), 1499)
+        self.assertEqual(coupon_total([(1000, 1)], 100), 499)
+
+    def test_invalid_coupon_percentage_is_refused(self):
+        for percent in (-1, 101):
+            with self.subTest(percent=percent), self.assertRaises(ValueError):
+                coupon_total([(10000, 1)], percent)
+
+    def test_coupon_applies_once_across_lines(self):
+        self.assertEqual(coupon_total([(150, 1), (250, 1)], 15), 400 - 60 + 499)
+
+    def test_coupon_preserves_free_shipping_at_threshold(self):
+        self.assertEqual(coupon_total([(2500, 2)], 15), 4250)
 
     def test_tax_rounds_half_up(self):
         self.assertEqual(with_tax(1000, 12), 1120)
