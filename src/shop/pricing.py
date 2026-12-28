@@ -26,6 +26,15 @@ def shipping_cents(subtotal_cents: int) -> int:
     return 0 if subtotal_cents >= 5000 else 499
 
 
+def coupon_total(lines: list[tuple[int, int]], coupon_percent: int) -> int:
+    """Round the discounted subtotal half up and charge shipping on the original subtotal."""
+    if not 0 <= coupon_percent <= 100:
+        raise ValueError("coupon_percent must be between 0 and 100")
+    items = subtotal(lines)
+    discounted_items = (items * (100 - coupon_percent) + 50) // 100
+    return discounted_items + shipping_cents(items)
+
+
 def with_tax(cents: int, rate_percent: int) -> int:
     """`cents` plus tax at `rate_percent`, rounded half up to the cent."""
     return cents + (cents * rate_percent + 50) // 100
