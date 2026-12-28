@@ -1,5 +1,8 @@
 """Order pricing: line totals, discounts and tax, in integer cents."""
 
+from decimal import Decimal, InvalidOperation
+from fractions import Fraction
+
 
 def line_total(unit_cents: int, quantity: int) -> int:
     """The price of one order line."""
@@ -39,3 +42,15 @@ def with_tax(cents: int, rate_percent: int) -> int:
     """`cents` plus tax at `rate_percent`, rounded half up to the cent."""
     return cents + (cents * rate_percent + 50) // 100
 
+
+def to_euro_cents(usd_cents: int, rate: str) -> int:
+    """Convert USD cents at the published decimal rate, rounding ties to even."""
+    if usd_cents < 0:
+        raise ValueError("usd_cents must not be negative")
+    try:
+        exchange_rate = Decimal(rate)
+    except (InvalidOperation, TypeError) as exc:
+        raise ValueError("rate must be a positive number") from exc
+    if not exchange_rate.is_finite() or exchange_rate <= 0:
+        raise ValueError("rate must be a positive number")
+    return round(usd_cents * Fraction(exchange_rate))

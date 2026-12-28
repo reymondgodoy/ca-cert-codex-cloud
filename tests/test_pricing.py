@@ -1,7 +1,7 @@
 import unittest
 
 from shop.pricing import (
-    bulk_price, coupon_total, line_total, shipping_cents, subtotal, with_tax,
+    bulk_price, coupon_total, line_total, shipping_cents, subtotal, to_euro_cents, with_tax,
 )
 
 
@@ -49,6 +49,25 @@ class PricingTests(unittest.TestCase):
 
     def test_coupon_preserves_free_shipping_at_threshold(self):
         self.assertEqual(coupon_total([(2500, 2)], 15), 4250)
+
+    def test_euro_conversion_rounds_to_nearest_cent(self):
+        self.assertEqual(to_euro_cents(0, "0.923500"), 0)
+        self.assertEqual(to_euro_cents(1000, "0.923499"), 923)
+        self.assertEqual(to_euro_cents(1000, "0.923501"), 924)
+
+    def test_euro_conversion_rounds_exact_ties_to_even(self):
+        self.assertEqual(to_euro_cents(1000, "0.923500"), 924)
+        self.assertEqual(to_euro_cents(3000, "0.923500"), 2770)
+        self.assertEqual(to_euro_cents(50, "0.57"), 28)
+
+    def test_euro_conversion_rejects_negative_amount(self):
+        with self.assertRaises(ValueError):
+            to_euro_cents(-1, "0.923500")
+
+    def test_euro_conversion_rejects_invalid_rates(self):
+        for rate in ("0", "-0.01", "invalid", "NaN", "Infinity"):
+            with self.subTest(rate=rate), self.assertRaises(ValueError):
+                to_euro_cents(100, rate)
 
     def test_tax_rounds_half_up(self):
         self.assertEqual(with_tax(1000, 12), 1120)
