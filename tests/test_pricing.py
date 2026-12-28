@@ -1,7 +1,7 @@
 import unittest
 
 from shop.pricing import (
-    bulk_price, coupon_total, line_total, shipping_cents, subtotal, with_tax,
+    apply_gift_card, bulk_price, coupon_total, line_total, shipping_cents, subtotal, with_tax,
 )
 
 
@@ -49,6 +49,19 @@ class PricingTests(unittest.TestCase):
 
     def test_coupon_preserves_free_shipping_at_threshold(self):
         self.assertEqual(coupon_total([(2500, 2)], 15), 4250)
+
+    def test_apply_gift_card(self):
+        self.assertEqual(apply_gift_card(1000, 350), (650, 0))
+        self.assertEqual(apply_gift_card(1000, 1000), (0, 0))
+        self.assertEqual(apply_gift_card(1000, 1250), (0, 250))
+        self.assertEqual(apply_gift_card(1000, 0), (1000, 0))
+        self.assertEqual(apply_gift_card(0, 350), (0, 350))
+
+    def test_gift_card_rejects_negative_amounts(self):
+        with self.assertRaises(ValueError):
+            apply_gift_card(-1, 100)
+        with self.assertRaises(ValueError):
+            apply_gift_card(100, -1)
 
     def test_tax_rounds_half_up(self):
         self.assertEqual(with_tax(1000, 12), 1120)

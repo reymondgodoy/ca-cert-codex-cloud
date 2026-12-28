@@ -39,3 +39,10 @@ def with_tax(cents: int, rate_percent: int) -> int:
     """`cents` plus tax at `rate_percent`, rounded half up to the cent."""
     return cents + (cents * rate_percent + 50) // 100
 
+
+def apply_gift_card(order_cents: int, card_balance_cents: int) -> tuple[int, int]:
+    """Return the amount still owed and the remaining gift card balance in cents."""
+    if order_cents < 0 or card_balance_cents < 0:
+        raise ValueError("order and gift card amounts must not be negative")
+    applied = min(order_cents, card_balance_cents)
+    return order_cents - applied, card_balance_cents - applied
