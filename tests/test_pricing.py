@@ -1,7 +1,7 @@
 import unittest
 
 from shop.pricing import (
-    bulk_price, coupon_total, line_total, shipping_cents, subtotal, with_tax,
+    bulk_price, coupon_total, line_total, shipping_cents, split_bill, subtotal, with_tax,
 )
 
 
@@ -49,6 +49,17 @@ class PricingTests(unittest.TestCase):
 
     def test_coupon_preserves_free_shipping_at_threshold(self):
         self.assertEqual(coupon_total([(2500, 2)], 15), 4250)
+
+    def test_split_bill(self):
+        self.assertEqual(split_bill(900, 3), [300, 300, 300])
+        self.assertEqual(split_bill(1001, 3), [334, 334, 333])
+        self.assertEqual(split_bill(1, 3), [1, 0, 0])
+        self.assertEqual(split_bill(125, 1), [125])
+
+    def test_split_bill_requires_positive_people(self):
+        for people in (0, -1):
+            with self.subTest(people=people), self.assertRaises(ValueError):
+                split_bill(100, people)
 
     def test_tax_rounds_half_up(self):
         self.assertEqual(with_tax(1000, 12), 1120)

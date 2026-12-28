@@ -39,3 +39,10 @@ def with_tax(cents: int, rate_percent: int) -> int:
     """`cents` plus tax at `rate_percent`, rounded half up to the cent."""
     return cents + (cents * rate_percent + 50) // 100
 
+
+def split_bill(total_cents: int, people: int) -> list[int]:
+    """Split evenly, giving the first people one extra cent each as needed."""
+    if people < 1:
+        raise ValueError("people must be at least 1")
+    share, remainder = divmod(total_cents, people)
+    return [share + 1] * remainder + [share] * (people - remainder)
