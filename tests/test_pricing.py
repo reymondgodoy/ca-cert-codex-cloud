@@ -1,6 +1,6 @@
 import unittest
 
-from shop.pricing import bulk_price, line_total, subtotal, with_tax
+from shop.pricing import bulk_price, line_total, shipping_cents, subtotal, with_tax
 
 
 class PricingTests(unittest.TestCase):
@@ -24,6 +24,11 @@ class PricingTests(unittest.TestCase):
 
     def test_subtotal_applies_bulk_pricing_per_line(self):
         self.assertEqual(subtotal([(115, 11), (250, 3)]), 1889)
+
+    def test_shipping_threshold(self):
+        self.assertEqual(shipping_cents(4999), 499)
+        self.assertEqual(shipping_cents(5000), 0)
+        self.assertEqual(shipping_cents(5001), 0)
 
     def test_tax_rounds_half_up(self):
         self.assertEqual(with_tax(1000, 12), 1120)
