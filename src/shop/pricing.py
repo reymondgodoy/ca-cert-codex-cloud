@@ -21,6 +21,11 @@ def subtotal(lines: list[tuple[int, int]]) -> int:
     return sum(bulk_price(unit, quantity) for unit, quantity in lines)
 
 
+def gift_wrap_fee_cents(items: int) -> int:
+    """Charge 150 cents per wrapped item."""
+    return line_total(150, items)
+
+
 def shipping_cents(subtotal_cents: int) -> int:
     """Charge $4.99 for shipping on orders under $50."""
     return 0 if subtotal_cents >= 5000 else 499

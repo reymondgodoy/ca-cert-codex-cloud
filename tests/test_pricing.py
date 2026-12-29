@@ -1,7 +1,8 @@
 import unittest
 
 from shop.pricing import (
-    bulk_price, coupon_total, line_total, shipping_cents, subtotal, with_tax,
+    bulk_price, coupon_total, gift_wrap_fee_cents, line_total, shipping_cents,
+    subtotal, with_tax,
 )
 
 
@@ -26,6 +27,15 @@ class PricingTests(unittest.TestCase):
 
     def test_subtotal_applies_bulk_pricing_per_line(self):
         self.assertEqual(subtotal([(115, 11), (250, 3)]), 1889)
+
+    def test_gift_wrap_fee_per_item(self):
+        self.assertEqual(gift_wrap_fee_cents(0), 0)
+        self.assertEqual(gift_wrap_fee_cents(1), 150)
+        self.assertEqual(gift_wrap_fee_cents(10), 1500)
+
+    def test_negative_gift_wrap_count_is_refused(self):
+        with self.assertRaises(ValueError):
+            gift_wrap_fee_cents(-1)
 
     def test_shipping_threshold(self):
         self.assertEqual(shipping_cents(4999), 499)
