@@ -39,3 +39,7 @@ def with_tax(cents: int, rate_percent: int) -> int:
     """`cents` plus tax at `rate_percent`, rounded half up to the cent."""
     return cents + (cents * rate_percent + 50) // 100
 
+
+def cash_rounded_cents(cents: int) -> int:
+    """Round a cash payment to the nearest five cents."""
+    return (cents + 2) // 5 * 5

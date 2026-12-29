@@ -1,7 +1,7 @@
 import unittest
 
 from shop.pricing import (
-    bulk_price, coupon_total, line_total, shipping_cents, subtotal, with_tax,
+    bulk_price, cash_rounded_cents, coupon_total, line_total, shipping_cents, subtotal, with_tax,
 )
 
 
@@ -49,6 +49,13 @@ class PricingTests(unittest.TestCase):
 
     def test_coupon_preserves_free_shipping_at_threshold(self):
         self.assertEqual(coupon_total([(2500, 2)], 15), 4250)
+
+    def test_cash_rounds_to_nearest_five_cents(self):
+        self.assertEqual(cash_rounded_cents(1001), 1000)
+        self.assertEqual(cash_rounded_cents(1002), 1000)
+        self.assertEqual(cash_rounded_cents(1003), 1005)
+        self.assertEqual(cash_rounded_cents(1004), 1005)
+        self.assertEqual(cash_rounded_cents(1005), 1005)
 
     def test_tax_rounds_half_up(self):
         self.assertEqual(with_tax(1000, 12), 1120)
