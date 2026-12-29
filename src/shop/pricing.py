@@ -16,9 +16,17 @@ def bulk_price(unit_cents: int, quantity: int) -> int:
     return (total * 90 + 50) // 100
 
 
+def wholesale_price(unit_cents: int, quantity: int) -> int:
+    """Discount lines of 200 or more by 25%, rounding the total half up."""
+    if quantity < 200:
+        return bulk_price(unit_cents, quantity)
+    total = line_total(unit_cents, quantity)
+    return (total * 75 + 50) // 100
+
+
 def subtotal(lines: list[tuple[int, int]]) -> int:
     """The sum of every (unit_cents, quantity) line."""
-    return sum(bulk_price(unit, quantity) for unit, quantity in lines)
+    return sum(wholesale_price(unit, quantity) for unit, quantity in lines)
 
 
 def shipping_cents(subtotal_cents: int) -> int:
